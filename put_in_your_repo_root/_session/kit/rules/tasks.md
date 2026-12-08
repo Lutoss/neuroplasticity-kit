@@ -50,6 +50,8 @@ Kit file. Formats are in `core.md`.
   `adjust` (lines the user dictates). The sum is all four.
 - Work that runs without anyone (over-night test): write `run start` when
   it starts and `run end` when its result is read.
+  Between the two, the time of that task counts as `running` only; an
+  interval of more than 2 hours stays a gap (see Gaps).
 
 ## Gaps
 
