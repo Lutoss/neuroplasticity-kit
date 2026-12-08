@@ -60,6 +60,36 @@ function Get-NormalizedHash([string]$path) {
     return (($bytes | ForEach-Object { $_.ToString('x2') }) -join '')
 }
 
+# Value of a key under "## Settings" in baseline.md, '' when it is missing. Lines elsewhere in
+# the file and inside code blocks (examples, notes) do not count.
+function Get-BaselineSetting([string]$baselinePath, [string]$key) {
+    $inSettings = $false
+    $fence = ''
+    foreach ($line in (Read-TextLines $baselinePath)) {
+        # Code blocks: a fence closes only with the same character, at least as long, alone.
+        if ($line -match '^ {0,3}(`{3,}|~{3,})') {
+            $f = $Matches[1]
+            if (-not $fence) { $fence = $f; continue }
+            if ($f[0] -eq $fence[0] -and $f.Length -ge $fence.Length -and $line.Trim() -eq $f) { $fence = ''; continue }
+        }
+        if ($fence) { continue }
+        if ($line -match '^ {0,3}#{1,2}([ \t]|$)') {
+            if ($inSettings) { return '' }   # only the first Settings section counts
+            $inSettings = $line -match '^ {0,3}##[ \t]+Settings[ \t]*(#+[ \t]*)?$'
+            continue
+        }
+        if ($inSettings -and $line -match ('^- ' + [regex]::Escape($key) + ':\s*(.*)$')) { return $Matches[1].Trim() }
+    }
+    return ''
+}
+
+# True when a setting value is the given survey option, alone or after a date and a separator
+# ("Not tracked", "2026-12-01: Not tracked", "(01.12.2026) Not tracked"). A remark after the
+# option is allowed; a mention later in the value does not count.
+function Test-SettingIs([string]$value, [string]$option) {
+    return $value -match ('^([\(\[]?\d[\d./-]{5,9}\d[\)\]]?:?[ \t]+)?' + [regex]::Escape($option) + '\b')
+}
+
 function Get-CurrentTask {
     $p = Get-SessionPaths
     $lines = Read-TextLines (Join-Path $p.This 'current_task')
