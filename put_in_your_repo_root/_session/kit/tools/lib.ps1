@@ -179,6 +179,12 @@ function Get-NextTaskId {
     return ('T{0:000}' -f ($max + 1))
 }
 
+# True when the setting "time" of baseline.md is "Not tracked" (project survey question 5, with
+# or without a date): no gap questions.
+function Test-TimeNotTracked([string]$baselinePath) {
+    return Test-SettingIs (Get-BaselineSetting $baselinePath 'time') 'Not tracked'
+}
+
 # Intervals of more than 2 hours between two journal lines that have no "gap" answer yet.
 function Get-OpenGaps($journal) {
     $answered = @{}

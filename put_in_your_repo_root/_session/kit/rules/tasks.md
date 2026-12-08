@@ -66,3 +66,4 @@ Kit file. Formats are in `core.md`.
   gap> <hours>h`.
 - Ask at session start also for work done without the assistant (bench,
   phone, CAD). Each answer is an `adjust` line with its task number.
+- When `baseline.md` sets `time` to "Not tracked", ask neither.
