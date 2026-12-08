@@ -51,6 +51,9 @@ foreach ($line in $todo) { Write-Output ("TODO: {0}" -f $line) }
 $tasks = @(Get-TaskFiles)
 $open = @($tasks | Where-Object { $_.State -eq 'open' })
 $journal = @(Read-Journal)
+foreach ($bad in $script:SkippedJournalLines) {
+    Write-Output ("WARN: journal line {0} has a timecode that is not a real date and time: skipped. Run check.ps1." -f $bad)
+}
 Write-Output ("Tasks: {0} open, {1} closed. Current task: {2}. Next free: {3}" -f $open.Count, ($tasks.Count - $open.Count), (Get-CurrentTask), (Get-NextTaskId))
 
 if ($journal.Count -eq 0) {

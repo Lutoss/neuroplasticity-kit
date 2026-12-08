@@ -25,6 +25,12 @@ function ConvertTo-Time([string]$code) {
     return [datetime]::ParseExact($code, 'yyyyMMdd_HHmmss', $script:Inv)
 }
 
+# True when the timecode is a real date and time (20261131_250000 is not).
+function Test-Timecode([string]$code) {
+    $time = [datetime]::MinValue
+    return [datetime]::TryParseExact($code, 'yyyyMMdd_HHmmss', $script:Inv, [System.Globalization.DateTimeStyles]::None, [ref]$time)
+}
+
 function Format-Hours([double]$hours) { return $hours.ToString('0.00', $script:Inv) }
 
 function Get-MachineName {
@@ -115,10 +121,12 @@ function Add-JournalLine([string]$task, [string]$text) {
     return $line
 }
 
-# All journal lines of all files, oldest first, renumbering applied.
+# All journal lines of all files, oldest first, renumbering applied. A line whose timecode is
+# not a real time is left out and named in $script:SkippedJournalLines ("file:line").
 function Read-Journal {
     $p = Get-SessionPaths
     $rows = New-Object System.Collections.Generic.List[object]
+    $script:SkippedJournalLines = New-Object System.Collections.Generic.List[string]
     if (-not (Test-Path -LiteralPath $p.Journal)) { return @() }
     $seq = 0
     foreach ($file in (Get-ChildItem -LiteralPath $p.Journal -File | Where-Object { $_.Name -match '^\d{8}_.+\.md$' } | Sort-Object Name)) {
@@ -126,6 +134,7 @@ function Read-Journal {
         foreach ($line in (Read-TextLines $file.FullName)) {
             $n++
             if ($line -match '^- (\d{8}_\d{6}) (T\d+) (.*)$') {
+                if (-not (Test-Timecode $Matches[1])) { $script:SkippedJournalLines.Add(('{0}:{1}' -f $file.Name, $n)); continue }
                 $seq++
                 $rows.Add([pscustomobject]@{ Code = $Matches[1]; Task = $Matches[2]; Text = $Matches[3]; File = $file.Name; Line = $n; Seq = $seq })
             }

@@ -82,6 +82,7 @@ if (Test-Path -LiteralPath $p.Journal) {
             $n++
             if (-not $line.StartsWith('- ')) { continue }
             if ($line -match '^- (\d{8}_\d{6}) T\d{3,} \S') {
+                if (-not (Test-Timecode $Matches[1])) { $errors.Add("journal timecode is not a real date and time: $($file.Name):$n ($($Matches[1])); start.ps1 and times.ps1 skip it"); continue }
                 if ($last -and ($Matches[1] -lt $last)) { $errors.Add("journal runs backwards: $($file.Name):$n") }
                 $last = $Matches[1]
             } else {
