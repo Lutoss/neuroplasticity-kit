@@ -33,6 +33,8 @@ $readme = Join-Path $p.Repo 'README.md'
 if (Test-Path -LiteralPath $readme) { $mdFiles += Get-Item -LiteralPath $readme }
 foreach ($file in $mdFiles) {
     if ($file.Name -in 'tasklist.md', 'timetable.md') { continue }
+    # The journal is append-only: a long line there could never be fixed, so it is not checked.
+    if ($file.DirectoryName -eq $p.Journal -and $file.Name -match '^\d{8}_[a-z0-9-]+\.md$') { continue }
     # The legacy folder holds the files of the old layout unchanged: not checked.
     if ($file.FullName -like '*\this_repo\legacy\*') { continue }
     $fileLines = Read-TextLines $file.FullName
