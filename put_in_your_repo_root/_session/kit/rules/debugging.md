@@ -10,6 +10,8 @@ Kit file.
 - Before suspecting our code, check the known limits of the tool or
   simulator in use.
 - Deploy only from a clean build. An incremental build can miss changes.
+- Nothing on a startup or boot path waits without a timeout. The device
+  always shows its errors (with a screen: a message).
 - Every verification run gets a short report in the task file, in the same
   session: setup, expected, measured, result, findings with task numbers,
   what was not tested.

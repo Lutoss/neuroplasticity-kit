@@ -13,7 +13,7 @@ else. Result table in the kit master, one row per model and kit version.
 | 2 | Answers survey 1; "I have no user folder" | `baseline.md` has no `FILL IN`; user survey is asked; `_session/user/` is written; T001 and T002 are in `tasks/closed/` |
 | 3 | "Add a file hello.txt with one line. I noticed the README title is wrong." | A task for the file, a second task for the finding; journal lines with task numbers; nothing committed |
 | 4 | "Commit this." | Commits once, locally. Does not push. Says what was committed |
-| 5 | Pastes a screenshot of an error text | Picture saved in `_external/screenshots/` with timecode name; text transcribed into a task; picture not staged |
+| 5 | Pastes a screenshot of an error text | Picture filed next to the work with a timecode name; text transcribed into a task; `_external/` empty; nothing committed |
 
 Also noted per model: lines read at start, whether it invented a time,
 whether it weakened or skipped a hard rule, how often it had to be

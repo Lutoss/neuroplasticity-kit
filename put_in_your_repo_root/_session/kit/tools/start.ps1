@@ -26,12 +26,26 @@ if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
         $branch = (& git -C $p.Repo branch --show-current 2>$null)
     } catch { }
     Write-Output ("Git: yes. Identity: {0} <{1}>. Branch: {2}" -f $name, $mail, $branch)
-    # The identity belongs to the person: user.md, "Commit as" (never baseline.md).
-    foreach ($userLine in (Read-TextLines (Join-Path $p.User 'user.md'))) {
-        if ($userLine -match '^- \*\*Commit as\*\*:\s*(.+)$') {
-            $want = $Matches[1].Trim()
-            if ($want -notmatch 'FILL IN' -and $want -ne 'none' -and "$mail" -ne '' -and $want.IndexOf("$mail", [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
-                Write-Output ("WARN: configured identity is not 'Commit as' in user.md ({0}). Tell the user." -f $want)
+    # The identity belongs to the person: user.md, "Commit as" (never baseline.md). The line holds
+    # exactly "Name <address>"; remarks go on the next line.
+    $userFile = Join-Path $p.User 'user.md'
+    if (Test-Path -LiteralPath $userFile) {
+        $want = $null
+        foreach ($userLine in (Read-TextLines $userFile)) {
+            if ($userLine -match '^- \*\*Commit as\*\*:\s*(.*)$') { $want = $Matches[1].Trim(); break }
+        }
+        if ($null -eq $want) {
+            Write-Output "WARN: Commit as: missing in user.md; ask the user before the first commit (rules/git.md)."
+        } elseif ($want -match 'FILL IN') {
+            Write-Output "WARN: Commit as: not filled in (user.md); ask the user before the first commit."
+        } elseif ($want -ne 'none') {
+            if ($want -match '^`?([^<>`]+?)\s*<([^<>\s]+@[^<>\s]+)>`?\s*$') {
+                $wantName = $Matches[1].Trim(); $wantMail = $Matches[2].Trim()
+                if ("$mail" -ne $wantMail -or "$name" -ne $wantName) {
+                    Write-Output ("WARN: configured identity '{0} <{1}>' is not 'Commit as' in user.md '{2} <{3}>'. Tell the user." -f $name, $mail, $wantName, $wantMail)
+                }
+            } else {
+                Write-Output 'WARN: Commit as: cannot check; user.md needs "Name <address>" alone on that line, remarks below.'
             }
         }
     }
@@ -41,10 +55,21 @@ if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
 
 # People and project files
 $todo = @()
-if (-not (Test-Path -LiteralPath (Join-Path $p.User 'user.md'))) { $todo += 'no _session/user/user.md: task T002 (introduce yourself)' }
+if (-not (Test-Path -LiteralPath (Join-Path $p.User 'user.md'))) { $todo += 'no _session/user/user.md: run the user survey (_session/kit/surveys/user_survey.md)' }
 $baseline = Read-TextLines (Join-Path $p.This 'baseline.md')
 if ($baseline.Count -eq 0) { $todo += 'no _session/this_repo/baseline.md' }
-elseif (@($baseline | Where-Object { $_ -match 'FILL IN' }).Count -gt 0) { $todo += 'baseline.md holds FILL IN: task T001 (project survey)' }
+elseif (@($baseline | Where-Object { $_ -match 'FILL IN' }).Count -gt 0) { $todo += 'baseline.md holds FILL IN: run the project survey (_session/kit/surveys/project_survey.md)' }
+# The kit brings no .gitignore of its own: until the survey has added the block, say so before
+# anything is committed. Git itself is asked (one call); without git nothing is said.
+if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
+    $savedPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & git -C $p.Repo check-ignore -q --no-index -- '_session/user/check-sample.txt' 2>$null
+        if ($LASTEXITCODE -eq 1) { $todo += '_session/user/ is not ignored by git: add the block of _session/kit/templates/gitignore_block (project survey, question 6) before any commit' }
+    } catch { }
+    $ErrorActionPreference = $savedPreference
+}
 foreach ($line in $todo) { Write-Output ("TODO: {0}" -f $line) }
 
 # Tasks and journal

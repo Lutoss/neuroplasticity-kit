@@ -14,7 +14,8 @@ user decide, and brings out a new kit version.
 - Nothing personal and nothing confidential in the kit: no names of
   customers or suppliers, prices, passwords, addresses, serial numbers.
   What is the taste of one user goes to that user's `_session/user/`, not
-  into the kit.
+  into the kit. This holds even when the user accepts a proposal "as it
+  stands, example included": examples in the kit are invented.
 
 ## Steps
 
@@ -43,7 +44,8 @@ user decide, and brings out a new kit version.
 7. Keep it compact for small models: short imperative sentences, one rule
    per bullet, no history. Every "never", "always", "only when", every
    number and every exception stays.
-8. Set `version` to the current timecode. With the user's word run
+8. Search the changed kit text for names, amounts and part numbers; none
+   may stay. Set `version` to the current timecode. With the user's word run
    `tools/manifest.ps1` and `tools/check.ps1`.
 9. Write a dated note in the kit master: what was promoted, from which
    project, what was refused, how conflicts were settled.

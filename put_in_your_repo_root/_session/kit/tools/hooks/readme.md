@@ -28,6 +28,19 @@ assistant read at session start are gone with it, and the harness says
 runs `start.ps1` and tells the assistant to read `core.md`, the user files
 and `baseline.md` before any other work.
 
+Kit check: before anything of the kit runs, the hook compares every kit
+file with the fingerprints the user approved (`_session/user/kit_trust`,
+git-ignored, so no pull and no pull request changes it). All match: it
+says nothing. Any difference: `start.ps1` is not run, and the hook tells
+the assistant to tell the user first. The approval is written by
+`tools/trust.ps1`, with the user's word: once after installing the kit
+(compare the fingerprint it prints with the kit's README, "Kit
+Versions"), after a kit update, and in the same turn as a kit change the
+user asked for (`core.md`). Without `kit_trust` the hook says the kit is
+not verified and runs `start.ps1` all the same. Limits: a change of the
+hook file itself is not caught by it, and the other hooks run without
+this check; a hook installed outside the repository closes that.
+
 After a compaction the journal line is `context compacted (hook)`, not
 `session start`: the session goes on, and the time of the turn is counted
 on. `start.ps1` writes one start line per start: a second run within 5

@@ -1,0 +1,6 @@
+# >>> session kit (do not remove; project lines go outside this block)
+# session files are stored and checked out with LF on every machine
+_session/** text eol=lf
+# the licence text stays byte for byte as published
+_session/kit/license -text
+# <<< session kit

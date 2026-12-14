@@ -59,7 +59,8 @@ Kit file. Formats are in `core.md`.
   journal lines is counted in full. The timetable lists these intervals;
   the user corrects one with an `adjust` line.
 - An interval of more than 2 hours counts zero until the user has answered.
-  The start script lists them. Ask with the question tool, one question
+  The start script lists them. Ask with the question tool (without it:
+  `rules/working.md`), one question
   per gap: "After <time> you worked how long on <task>?", four options in
   steps of 15 minutes (the most likely values), "other" as free-text option.
 - Write the answer as `- <now> <Tnnn> gap <timecode of the line before the

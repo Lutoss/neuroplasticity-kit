@@ -11,6 +11,8 @@ changing a document for a customer.
 - Once the user edits a draft it is the user's text: do not change the file
   any more. Propose wording in the chat; read the file again only when
   told.
+- A sent message is frozen: kept as sent, never edited again. A follow-up
+  is a new file. One working copy per draft.
 - Credit people once, where credits live, not in every new post. Use the
   name a person goes by in public.
 
@@ -29,3 +31,5 @@ changing a document for a customer.
   another copy) and copy it into the repo at once.
 - Reading the user's mailbox by script is a take-over of the user's machine
   (`core.md`, Hard Rule 4).
+- A query on a mailbox of more than 5000 messages can hang the mail
+  client: ask first, then use the sent folder or a dated subset.

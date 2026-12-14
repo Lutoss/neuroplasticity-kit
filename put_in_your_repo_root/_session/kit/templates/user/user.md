@@ -5,8 +5,8 @@ carried by hand. Filled in task T002. Everything that is true for one
 person or one machine only is here, never in `baseline.md`.
 
 - **Name or handle**: FILL IN
-- **Commit as**: FILL IN (name and address for commits in this repository;
-  "none" without version control)
+- **Commit as**: FILL IN (exactly `Name <address>` on this line, remarks
+  on the next; "none" without version control)
 - **Experience**: FILL IN
 - **Explain in terms of**: FILL IN (what the user knows well)
 - **Likes**: FILL IN

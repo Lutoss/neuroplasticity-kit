@@ -24,15 +24,23 @@ memory across sessions and across models.
 ## Install
 
 1. Copy the **content** of `put_in_your_repo_root/` into the root of your
-   repository. If you already have a `README.md` or a `.gitignore`, keep
-   yours; the first session merges them.
-2. Start a session with your assistant and say: "Read .start.md"
+   repository: `.start.md`, `CLAUDE.md`, `AGENTS.md` and `_session/`.
+   The kit brings no `README.md`, `.gitignore` or `.gitattributes`, so
+   nothing of yours is overwritten; the first session adds its parts to
+   yours or creates them. If you already have a `CLAUDE.md` or
+   `AGENTS.md`, keep yours; the first session puts the kit's line on top.
+2. Start a session with your assistant and say: "Read .start.md". Do not
+   commit before the first session has added the `.gitignore` block.
 3. Answer two short surveys: one about the project, one about you. If you
    have a user folder from another project, give its path instead.
 4. Once per machine: install the hooks
    (`_session/kit/tools/hooks/readme.md`). They stamp the journal with the
    real clock, start the session by themselves, bring the rules back after
-   a context summary, and remind the assistant of the topic rules.
+   a context summary, and remind the assistant of the topic rules. Then
+   approve the kit once: `_session/kit/tools/trust.ps1`. From then on the
+   session start runs the kit's scripts only while they are the ones you
+   approved; a changed script is reported, not run. Approve again after
+   every kit update.
 
 ## How It Works
 
@@ -45,8 +53,10 @@ three owners:
 | `_session/user/` | You: who you are, how you commit, your machines, how you like to work. | You. |
 | `_session/this_repo/` | The project: what it is, the tasks, the journal. | Every session. |
 
-The root of the repository keeps only `.start.md` (the pointer) and
-`README.md` (for humans).
+The root of the repository keeps only `.start.md` (the pointer),
+`CLAUDE.md` and `AGENTS.md` (one line each: read `.start.md`; assistants
+such as Claude Code and Codex read them by themselves, so a session finds
+the kit even without hooks) and `README.md` (for humans).
 
 ### Every Session
 
@@ -69,22 +79,23 @@ You never close a session. The next start asks how long you still worked.
 
 ### What Is in Version Control and What Is Not
 
-Clean room: as little as possible is exposed.
-
 | In version control | Not in version control |
 |---|---|
 | Tasks, journal, baseline | `_session/user/` (personal) |
-| Transcripts and descriptions (the gist) | `_external/screenshots/` |
-| `_session/this_repo/transfer/` folders | `_external/documents/` |
-| The kit | `_external/downloads/` |
-| | `_session/this_repo/releases/`, sent `*.zip` |
+| Transcripts and descriptions (the gist) | `_external/` (transfer inbox, empty after each turn) |
+| Originals, filed next to the work | Originals your project keeps out (NDA, customer data): folders it ignores |
+| `_session/this_repo/transfer/` folders | `_session/this_repo/releases/`, sent `*.zip` |
+| The kit | |
 
-The gist is in the repository at all times: every screenshot, document or
-download gets a transcription or description there. The originals live on
-the disk where they were saved. Carry them to another machine by hand if
-you need them there, and back them up; the user survey asks how.
-`_session/user/` is carried by hand too
-(`_session/kit/procedures/handoff.md`).
+You hand files over through `_external/`. In the same turn the assistant
+files each one next to the work it belongs to, compares checksums and
+leaves `_external/` empty, so you see that everything was taken. Every
+screenshot, document or download also gets a transcription or
+description: the gist is in the repository at all times. Under NDA the
+receiving folders are ignored by git; those originals live on the disk
+where they were saved. Carry them to another machine by hand if you need
+them there, and back them up; the user survey asks how. `_session/user/`
+is carried by hand too (`_session/kit/procedures/handoff.md`).
 
 ### Several People in One Repository
 
@@ -141,11 +152,13 @@ In `_session/kit/tools/` (PowerShell):
 | Script | Does | Changes files |
 |---|---|---|
 | `start.ps1` | Report at session start | appends one journal line |
-| `check.ps1` | Names, line width, tasks, journal, private folders ignored, kit unchanged | no |
+| `check.ps1` | Names, line width, tasks, journal, private folders ignored, inbox empty, transcriptions, kit unchanged | no |
 | `times.ps1` | Journal to `timetable.md` | that one file |
 | `task.ps1` | Open, close, switch a task; index | task files, journal, index |
 | `renumber.ps1` | New number for a task after a pull | task file, journal |
 | `manifest.ps1` | Hashes of the kit files (kit master only) | `manifest` |
+| `trust.ps1` | Records that you approved this kit version on this machine | `_session/user/kit_trust` |
+| `migrate_tasks.ps1` | Old task list and journal to the kit's format (migration only) | task files, journal |
 
 Only `start.ps1` runs without your word. For the others the assistant
 asks, unless you list them in `baseline.md`, "Allowed Without Asking".
@@ -179,6 +192,17 @@ optional. Any assistant that can read files and run one command.
   how is in `CONTRIBUTING.md`.
 - Setup, migration of existing repositories and training are offered as a
   service.
+
+## Kit Versions
+
+The fingerprint is the SHA-256 of `_session/kit/manifest` (line ends as
+LF). `_session/kit/tools/trust.ps1` prints it for the kit in your
+repository: approve the kit only when it matches the line of its version.
+
+| Version | Manifest SHA-256 | What changed |
+|---|---|---|
+| `20261214_152333` | `0781e29748451032325dcbfbdfbec7e52b1474b18bbd7880b10a596dd706d0f3` | After pull request #1: `_external/` as a transfer inbox; protection against planted orders and changed scripts; nothing of the project overwritten at install; migration fixes |
+| `20261208_121653` | `15c794a05f8355a417c637703a1179396891408d4268d8a4e48a2236b1af995d` | Pull request #1 by Lutoss: six script fixes from a field test |
 
 ## Licence
 

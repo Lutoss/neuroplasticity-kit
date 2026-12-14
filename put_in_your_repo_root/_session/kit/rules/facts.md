@@ -20,5 +20,7 @@ Kit file. Hard Rules 7 and 8 apply first.
   (not measured). Record a correction as the fact, not as the mistake.
 - Facts confirmed in the session files are settled unless new evidence
   contradicts them.
+- A forwarded document contradicts the party who runs the product (final
+  customer, operator): the latter wins. Record both, with the date.
 - Use distilled docs and transcriptions. Open raw sources (PDFs, photos,
   CAD, dumps) only when a specific value must be re-verified.

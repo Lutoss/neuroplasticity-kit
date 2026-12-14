@@ -3,16 +3,23 @@
 One-off. Read only when doing it.
 
 1. The user copies the kit into the repository root: `.start.md`,
-   `.gitignore`, `_session/`, and `README.md` if there is none.
-2. A `.gitignore` exists already: do not overwrite it. Question 6 of the
-   project survey decides; "add" means the lines between
-   `# >>> session kit` and `# <<< session kit` are appended.
-3. A `README.md` exists already: keep it. Add the section "Working Files"
-   of the kit's README template.
-4. Session start. The start script reports `TODO` lines for T001 and T002.
+   `CLAUDE.md`, `AGENTS.md`, `_session/`. Nothing else: the kit brings no
+   `README.md`, `.gitignore` or `.gitattributes` of its own, so nothing
+   of the project is overwritten.
+   A `CLAUDE.md` or `AGENTS.md` exists already: do not overwrite it; its
+   first line becomes the kit's line ("Before anything else, read
+   `.start.md` and follow it."), the rest stays.
+2. `.gitignore` and `.gitattributes`: question 6 of the project survey
+   decides. "Add" means: the block of `templates/gitignore_block` and of
+   `templates/gitattributes_block` is appended to the file, or the file
+   is created from it. Existing lines stay.
+3. `README.md`: none yet, it is created from `templates/readme.md`. One
+   exists: keep it and add the section "Working Files" of that template.
+   Read a file before proposing to copy or apply it.
+4. Session start. The start script reports `TODO` lines for the two
+   surveys.
 5. T001: `surveys/project_survey.md`. T002: `surveys/user_survey.md`.
-6. Create the folders the answers need: `_external/screenshots/`,
-   `_external/documents/`, `_external/downloads/`,
+6. Create the folders the answers need: `_external/` (transfer inbox),
    `_session/this_repo/transfer/`, `_session/this_repo/releases/`.
 7. With the user's word: run `tools/check.ps1`. Fix what it reports or
    open a task per finding.
@@ -20,4 +27,7 @@ One-off. Read only when doing it.
    stamp, session start, topic reminder). Installing them is the user's
    step, once per machine. Whether they are installed
    is noted in `_session/user/user.md`, "Machines", not in `baseline.md`.
+   With the hooks: once the user has checked the kit, with the user's
+   word, run `tools/trust.ps1` (the session start hook then runs the kit
+   only while it is unchanged).
 9. Say what is uncommitted. The first commit is the user's.

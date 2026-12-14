@@ -7,8 +7,9 @@ One-off. Read only when doing it.
    (`robocopy /E` on Windows). A copy tool that skips `.gitignore`,
    `.gitattributes` or folders with common names (`obj`) breaks the build
    in ways that look like something else.
-3. Ignored originals (`_external/`) and `_session/user/` are not in version
-   control: they exist only in this copy. Check that they arrived.
+3. Ignored originals (the folders `baseline.md` names) and
+   `_session/user/` are not in version control: they exist only in this
+   copy. Check that they arrived.
 4. After: compare file count and `git status --ignored` with the notes.
 5. Paths in scripts and editor settings must be relative to the file or
    the workspace. List absolute ones and fix them.

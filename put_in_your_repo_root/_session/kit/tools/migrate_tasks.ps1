@@ -50,6 +50,7 @@ function Add-Entry($entry) {
 }
 
 $formatCount = @{ heading = 0; checkbox = 0 }
+$warnings = New-Object System.Collections.Generic.List[string]
 foreach ($taskFile in $TaskFiles) {
     $fullPath = (Resolve-Path -LiteralPath $taskFile).Path
     $lines = Read-TextLines $fullPath
@@ -81,6 +82,14 @@ foreach ($taskFile in $TaskFiles) {
         $n = 0
         foreach ($line in $lines) {
             $n++
+            # A task line that starts inside another line is not split off: say so.
+            if ($line.Length -gt 1 -and $line.Substring(1) -match '- \[[ xX]\] \**(T\d+[a-z]?)') {
+                $hidden = $Matches[1]
+                $into = '(no task)'
+                if ($line -match '^- \[[ xX]\] \**(T\d+[a-z]?)') { $into = $Matches[1] }
+                elseif ($current) { $into = $current.Id }
+                $warnings.Add(("task line inside line {0}:{1}: {2}, put into {3}; split by hand" -f (Split-Path -Leaf $fullPath), $n, $hidden, $into))
+            }
             if ($line -match '^#{1,3} ') {
                 if ($current) { Add-Entry $current }
                 $current = $null
@@ -92,13 +101,42 @@ foreach ($taskFile in $TaskFiles) {
                 $state = 'open'
                 if ($Matches[1] -ne ' ') { $state = 'closed' }
                 $id = $Matches[2]; $num = $Matches[3]; $rest = $Matches[4]
-                $current = [pscustomobject]@{ Id = $id; Num = $num; Title = (New-Title $rest); State = $state; Section = $section; Line = $n; Body = (New-Object System.Collections.Generic.List[string]); First = $true }
+                $current = [pscustomobject]@{ Id = $id; Num = $num; Title = (New-Title $rest); State = $state; Section = $section; Line = $n; Body = (New-Object System.Collections.Generic.List[string]); First = $true; RawTitle = $rest.Trim(); Joined = 0; Joining = $true; LastLength = $line.Length }
                 $current.Body.Add($line)
                 continue
             }
-            if ($current) { $current.Body.Add($line) }
+            if ($current) {
+                # A title wrapped onto indented lines: up to 3 of them join the title (body unchanged).
+                # Only after a long line (70+ characters), so a description under a short title stays out.
+                if ($current.Joining) {
+                    if ($current.RawTitle -notmatch '[.!?]$' -and $current.LastLength -ge 70 -and $line -match '^\s+\S' -and $line -notmatch '^\s*[-*] ' -and $current.Joined -lt 3) {
+                        $current.RawTitle = $current.RawTitle + ' ' + $line.Trim()
+                        $current.Joined++
+                        $current.LastLength = $line.Length
+                        $current.Title = New-Title $current.RawTitle
+                    } else { $current.Joining = $false }
+                }
+                $current.Body.Add($line)
+            }
         }
         if ($current) { Add-Entry $current }
+    }
+}
+
+# Titles that were joined from wrapped lines and still end mid-sentence
+foreach ($num in $entries.Keys) {
+    foreach ($e in $entries[$num]) {
+        if ($e.PSObject.Properties['Joined'] -and $e.Joined -gt 0 -and $e.RawTitle -notmatch '[.!?)]$') { $warnings.Add(("title may be cut: {0} ({1})" -f $e.Id, $e.Title)) }
+    }
+}
+# Gaps in the task numbers (a task may hide inside another one, or be lost)
+$numbers = @($entries.Keys | ForEach-Object { [int]$_ } | Sort-Object -Unique)
+if ($numbers.Count -gt 1) {
+    $missing = @(($numbers[0]..$numbers[-1]) | Where-Object { $numbers -notcontains $_ } | ForEach-Object { 'T{0:000}' -f $_ })
+    if ($missing.Count -gt 0) {
+        $shown = ($missing | Select-Object -First 20) -join ', '
+        if ($missing.Count -gt 20) { $shown += (' and {0} more' -f ($missing.Count - 20)) }
+        $warnings.Add(("numbers missing: {0}" -f $shown))
     }
 }
 
@@ -154,6 +192,7 @@ foreach ($num in $entries.Keys) {
 Write-Output ("formats found: heading {0}, checkbox {1}" -f $formatCount.heading, $formatCount.checkbox)
 Write-Output ("task files written: {0} (open {1}, closed {2}), skipped: {3}" -f $written, $openCount, $closedCount, $skipped)
 foreach ($m in $multi) { Write-Output ("  several entries: {0}" -f $m) }
+foreach ($w in $warnings) { Write-Output ("WARN {0}" -f $w) }
 
 if ($Journal) {
     $source = (Resolve-Path -LiteralPath $Journal).Path

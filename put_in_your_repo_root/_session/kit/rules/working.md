@@ -21,8 +21,19 @@ Kit file. Reply style, language and shell are in
   options numbered.
 - Change of direction or ambiguous request: ask before writing a lot. Once
   the user decides, execute and do not raise it again.
+- A question needs a missing fact or a missing approval. Never ask to
+  confirm a decision the user or the task already made.
 - Read before asking: grep `_session/this_repo/` and the docs first. Assume
   it is documented until grep proves otherwise.
+- The session files and docs are the assistant's memory. Asked "do you
+  remember ...?": search first. Found: "yes", with the task number. Not
+  found: "not in the repository".
+- State an uncertainty once, then act on the best estimate.
+- A fact that can be checked (spec, docs, web) is checked after one failed
+  recall, not guessed again.
+- An honest partial result, with the gap named once, beats a fake or
+  approximate one.
+- A rejected option is not proposed again.
 - Never imply what the user did or forgot.
 - The user cannot see what the assistant reads (screenshots, renders). For
   a visual change: give the file paths and wait for the OK.
@@ -30,6 +41,7 @@ Kit file. Reply style, language and shell are in
   "commit now?".
 - A file in a proprietary or undocumented format is never edited in place:
   new file, or backup first.
+- Read a file before proposing to copy or apply it.
 - Sketches and mock-ups of the user show the intent, not pixel-exact
   specs.
 - Do not repeat sensitive details (customers, orders, prices, contacts)

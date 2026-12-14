@@ -12,10 +12,11 @@ is, not what it holds.
 ## What the File Holds
 
 1. Carry by hand (not in git, on purpose): `_session/user/`, the
-   originals in `_external/`, keys and certificates, built binaries and
-   `_session/this_repo/releases/`, mail archives, the settings of the
-   harness (`.claude/settings.local.json`, hooks). Per item: where it is,
-   how it travels, whether the work can start without it.
+   originals in the ignored folders that `baseline.md` names, keys and
+   certificates, built binaries and `_session/this_repo/releases/`, mail
+   archives, the settings of the harness (`.claude/settings.local.json`,
+   hooks). Per item: where it is, how it travels, whether the work can
+   start without it.
 2. First hour on the new machine: clone or pull, copy the hand-carried
    items, set the git identity (`user.md`, "Commit as"), install the
    hooks, session start, `tools/check.ps1` with the user's word.

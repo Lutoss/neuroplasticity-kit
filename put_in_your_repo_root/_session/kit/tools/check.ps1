@@ -8,16 +8,22 @@ $errors = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 
 function Get-Relative([string]$path) { return $path.Substring($p.Repo.Length + 1).Replace('\', '/') }
+# The legacy folder holds the files of the old layout unchanged (names and width): not checked.
+# Compared with "/" so it holds on Windows and macOS alike.
+function Test-InLegacy([string]$path) { return ($path.Replace('\', '/') -like '*/_session/this_repo/legacy/*') }
 
 Write-Output ("Checking: {0}" -f $p.Repo)
 
 # 1. Required files and folders
-foreach ($rel in '.start.md', 'README.md', '_session\kit\core.md', '_session\kit\version', '_session\this_repo\baseline.md', '_session\this_repo\current_task', '_session\this_repo\tasks\open', '_session\this_repo\tasks\closed', '_session\this_repo\journal') {
+# README.md is not brought by the kit; the project survey creates it from templates/readme.md.
+if (-not (Test-Path -LiteralPath (Join-Path $p.Repo 'README.md'))) { $warnings.Add('no README.md yet (the project survey creates it from _session/kit/templates/readme.md)') }
+foreach ($rel in '.start.md', '_session\kit\core.md', '_session\kit\version', '_session\this_repo\baseline.md', '_session\this_repo\current_task', '_session\this_repo\tasks\open', '_session\this_repo\tasks\closed', '_session\this_repo\journal') {
     if (-not (Test-Path -LiteralPath (Join-Path $p.Repo $rel))) { $errors.Add("missing: $($rel.Replace('\', '/'))") }
 }
 
 # 2. Names inside _session: lower case a-z, digits, - _ .
 foreach ($item in (Get-ChildItem -LiteralPath $p.Session -Recurse -Force)) {
+    if (Test-InLegacy $item.FullName) { continue }
     if ($item.Name -cnotmatch '^[a-z0-9._-]+$') { $errors.Add("name not lower-case ASCII: $(Get-Relative $item.FullName)") }
 }
 
@@ -35,8 +41,7 @@ foreach ($file in $mdFiles) {
     if ($file.Name -in 'tasklist.md', 'timetable.md') { continue }
     # The journal is append-only: a long line there could never be fixed, so it is not checked.
     if ($file.DirectoryName -eq $p.Journal -and $file.Name -match '^\d{8}_[a-z0-9-]+\.md$') { continue }
-    # The legacy folder holds the files of the old layout unchanged: not checked.
-    if ($file.FullName -like '*\this_repo\legacy\*') { continue }
+    if (Test-InLegacy $file.FullName) { continue }
     $fileLines = Read-TextLines $file.FullName
     # Files migrated word for word keep their old line width: counted, not an error.
     $migrated = @($fileLines | Select-Object -First 6 | Where-Object { $_ -match '^Migrated ' }).Count -gt 0
@@ -100,11 +105,13 @@ foreach ($id in $unknown) { $warnings.Add("journal names $id, but there is no su
 
 # 6. Placeholders and personal files
 $baseline = Read-TextLines (Join-Path $p.This 'baseline.md')
-$t001Open = @($tasks | Where-Object { $_.Id -eq 'T001' -and $_.State -eq 'open' }).Count -gt 0
+# The survey task is found by its title, not by a number: in a migrated repository T001 is an
+# old task, and the survey is a step of the migration task.
+$surveyOpen = @($tasks | Where-Object { $_.State -eq 'open' -and $_.Title -match '(?i)set up the project|survey|migrat' }).Count -gt 0
 if (@($baseline | Where-Object { $_ -match 'FILL IN' }).Count -gt 0) {
-    if ($t001Open) { $warnings.Add('baseline.md holds FILL IN (T001 is open)') } else { $errors.Add('baseline.md holds FILL IN, and T001 is not open') }
+    if ($surveyOpen) { $warnings.Add('baseline.md holds FILL IN (the project survey is open)') } else { $errors.Add('baseline.md holds FILL IN, and no open task runs the project survey (surveys/project_survey.md)') }
 }
-if (-not (Test-Path -LiteralPath (Join-Path $p.User 'user.md'))) { $warnings.Add('no _session/user/user.md on this machine (T002, or carry the folder over)') }
+if (-not (Test-Path -LiteralPath (Join-Path $p.User 'user.md'))) { $warnings.Add('no _session/user/user.md on this machine (user survey, or carry the folder over)') }
 
 # 7. Private places are ignored by git and nothing is tracked there. Git itself is asked: one
 #    sample path per line of the kit block (the comment of the block proves nothing), then the
@@ -112,9 +119,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $p.User 'user.md'))) { $warnings.Add
 if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
     $private = @(
         @{ Show = '_session/user/'; Sample = '_session/user/check-sample.txt'; Spec = ':(glob)_session/user/**'; Personal = $true },
-        @{ Show = '_external/screenshots/'; Sample = '_external/screenshots/check-sample.txt'; Spec = ':(glob)_external/screenshots/**'; Personal = $false },
-        @{ Show = '_external/documents/'; Sample = '_external/documents/check-sample.txt'; Spec = ':(glob)_external/documents/**'; Personal = $false },
-        @{ Show = '_external/downloads/'; Sample = '_external/downloads/check-sample.txt'; Spec = ':(glob)_external/downloads/**'; Personal = $false },
+        @{ Show = '_external/'; Sample = '_external/check-sample.txt'; Spec = ':(glob)_external/**'; Personal = $false },
         @{ Show = '_session/this_repo/releases/'; Sample = '_session/this_repo/releases/check-sample.txt'; Spec = ':(glob)_session/this_repo/releases/**'; Personal = $false },
         @{ Show = '_session/this_repo/transfer/*.zip'; Sample = '_session/this_repo/transfer/check-sample.zip'; Spec = ':(glob)_session/this_repo/transfer/*.zip'; Personal = $false }
     )
@@ -148,13 +153,12 @@ if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
     if ($gitFailed) { $warnings.Add('git could not be asked whether the private folders are ignored (is git installed?)') }
 }
 
-# 8. Names of originals
-foreach ($sub in 'screenshots', 'documents', 'downloads') {
-    $dir = Join-Path $p.Repo ("_external\" + $sub)
-    if (-not (Test-Path -LiteralPath $dir)) { continue }
-    foreach ($file in (Get-ChildItem -LiteralPath $dir -File)) {
-        if ($file.Name -notmatch '^\d{8}_\d{6}_.+\.[^.]+$') { $errors.Add("original without timecode at the start: _external/$sub/$($file.Name)") }
-    }
+# 8. The transfer inbox is empty: what the user dropped there is filed next to the work
+#    (rules/capture.md). Older kit versions kept originals in _external/<sub>/: they show here too.
+$inbox = Join-Path $p.Repo '_external'
+if (Test-Path -LiteralPath $inbox) {
+    $waiting = @(Get-ChildItem -LiteralPath $inbox -Recurse -File -Force)
+    if ($waiting.Count -gt 0) { $warnings.Add(("transfer inbox not empty: {0} file(s) in _external/; file them next to the work (rules/capture.md)" -f $waiting.Count)) }
 }
 
 # 9. Kit files against the manifest (was the kit edited in this repository?)
@@ -176,6 +180,43 @@ if (Test-Path -LiteralPath $manifest) {
 } else {
     $warnings.Add('no _session/kit/manifest: kit files cannot be verified (run manifest.ps1 in the kit master)')
 }
+
+# 10. Source documents have their transcription "name.md" next to them (rules/capture.md).
+#     Exempt: a PDF made from an .html of the same name, git-ignored files, _session/kit/, and the
+#     paths in _session/this_repo/transcription_exempt.md ("- path", a folder ends with "/").
+$sourceExt = @('.pdf', '.csv', '.pos', '.xlsx', '.xls', '.gbrjob', '.stl', '.step', '.stp', '.docx', '.pptx')
+$exempt = @()
+foreach ($line in (Read-TextLines (Join-Path $p.This 'transcription_exempt.md'))) {
+    if ($line -match '^- `?([^`]+?)`?\s*$') { $exempt += $Matches[1].Trim().Replace('\', '/') }
+}
+$candidates = @()
+$gitAsked = $false
+if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
+    $savedPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $listedFiles = @(& git -C $p.Repo ls-files --cached --others --exclude-standard 2>$null)
+        if ($LASTEXITCODE -eq 0) { $candidates = $listedFiles; $gitAsked = $true }
+    } catch { }
+    $ErrorActionPreference = $savedPreference
+}
+if (-not $gitAsked) {
+    $candidates = @(Get-ChildItem -LiteralPath $p.Repo -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | ForEach-Object { Get-Relative $_.FullName })
+}
+$untranscribed = @()
+foreach ($rel in $candidates) {
+    $rel = $rel.Replace('\', '/')
+    $ext = [System.IO.Path]::GetExtension($rel).ToLowerInvariant()
+    if ($sourceExt -notcontains $ext) { continue }
+    if ($rel.StartsWith('_session/kit/') -or $rel.StartsWith('_external/')) { continue }
+    if (@($exempt | Where-Object { $rel -eq $_ -or ($_.EndsWith('/') -and $rel.StartsWith($_)) }).Count -gt 0) { continue }
+    $base = $rel.Substring(0, $rel.Length - $ext.Length)
+    if (Test-Path -LiteralPath (Join-Path $p.Repo ($base + '.md'))) { continue }
+    if ($ext -eq '.pdf' -and (Test-Path -LiteralPath (Join-Path $p.Repo ($base + '.html')))) { continue }
+    $untranscribed += $rel
+}
+foreach ($rel in ($untranscribed | Select-Object -First 20)) { $warnings.Add("no transcription ($([System.IO.Path]::GetFileNameWithoutExtension($rel)).md) for: $rel") }
+if ($untranscribed.Count -gt 20) { $warnings.Add(("no transcription: and {0} more" -f ($untranscribed.Count - 20))) }
 
 $version = Read-TextLines (Join-Path $p.Kit 'version')
 if ($version.Count -gt 0) { Write-Output ("Kit version: {0}" -f $version[0].Trim()) }
