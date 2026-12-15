@@ -22,3 +22,9 @@ every machine goes to `baseline.md`, "Tool Notes".
 
 - hooks: FILL IN (installed or not, where, date)
 - (no notes yet)
+
+Data on this machine (rows only on the user's word):
+
+| What | Path | Since |
+|---|---|---|
+| (none yet) | | |

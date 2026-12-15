@@ -6,14 +6,16 @@ First ask one question: "Do you already have a user folder from another
 project?" Options: Yes, I give you the path; No, ask me; Later. With a
 path: copy that folder's files into `_session/user/`, show the user what
 was copied, ask whether "Commit as" holds in this repository too, add a
-block for this machine under "Machines" if there is none, close the
-survey task. "Later": the survey task stays open; work with the kit
-defaults. In a migration the survey is a step of the migration task.
+block for this machine under "Machines" if there is none (heading exactly
+the machine name the start script prints; carried-over headings with
+other spelling are set to it), close the survey task. "Later": the
+survey task stays open; work with the kit defaults. In a migration the
+survey is a step of the migration task.
 
 Otherwise six questions, each with four options; the question tool adds
 "other". Two popups: questions 1 to 4, then 5 and 6.
 
-Every answer sets a line. Copy `kit/templates/user/*.md` to
+Every answer sets a line. Copy `kit/templates/user_blank/*.md` to
 `_session/user/` and fill them.
 
 | # | Question | Options | Sets |

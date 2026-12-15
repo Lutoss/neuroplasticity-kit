@@ -17,4 +17,10 @@ before a release, before a unit ships and before a package is sent.
 - Release binaries: `_session/this_repo/releases/<timecode>_<version>/`
   (ignored), published as a release of the online repository. Keep only
   builds that were deployed and that the user approves.
+- Build a release only from a committed state with a clean working tree.
+  Record the commit hash with the release, in the task and in the
+  journal.
+- Without a remote: the folder in `releases/` plus a record in
+  `_session/this_repo/transfer/<timecode>_<what>/` (what, to whom, how) is
+  the publication.
 - Work on the next version stays uncommitted until the user has seen it.

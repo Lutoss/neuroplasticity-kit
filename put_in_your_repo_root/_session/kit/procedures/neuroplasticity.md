@@ -8,7 +8,8 @@ user decide, and brings out a new kit version.
 
 ## Constraints
 
-- Write only to the kit master. Never write to a source project.
+- Write only to the kit master. In a source project only the status lines
+  of its `kit_proposals.md` change, with the user's word (step 10).
 - No subagents. This is a task: task file, journal lines.
 - No commit, no push.
 - Nothing personal and nothing confidential in the kit: no names of

@@ -22,5 +22,8 @@ Kit file. Hard Rules 7 and 8 apply first.
   contradicts them.
 - A forwarded document contradicts the party who runs the product (final
   customer, operator): the latter wins. Record both, with the date.
+- Before saying a file or data is not available: read the "Data" table
+  of this machine in `_session/user/user.md`, search the paths there, then
+  ask. Never conclude from the repository alone.
 - Use distilled docs and transcriptions. Open raw sources (PDFs, photos,
   CAD, dumps) only when a specific value must be re-verified.

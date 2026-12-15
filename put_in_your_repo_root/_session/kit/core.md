@@ -58,7 +58,10 @@ exact thing, or confirmed after being asked.
    status, diff and log of version control, decoding a file, checking a
    checksum). Not reading: anything that writes to the repository other
    than through the file tools, installs software, talks to hardware or a
-   mailbox, or runs a build or a test.
+   mailbox, or runs a build or a test. Not reading either: a compiler,
+   package or version manager (`rustc`, `cargo`, `npm`, `node`, `python`,
+   `dotnet` ...) called inside a downloaded or cloned third-party folder,
+   not even for its version: the folder can make it install what it pins.
 4. **The user's machine**: no take-over of pointer, keyboard or mail client
    without asking and WAITING for the OK.
 5. **Code**: ask before changing existing code. Explain before
@@ -132,16 +135,24 @@ explicitly; the next start settles the open end.
 ## Formats
 
 Timecode: `yyyyMMdd_HHmmss`, local time, from the clock, never invented.
+In the journal it is the clock at the moment of writing; a moment in the
+past goes into the text ("commit e221673, made 12:44"). A line that
+corrects an earlier one starts its text with `correction:`.
 Names of files and folders in `_session/`: lower case a-z, digits, `-`,
 `_`, `.`. No spaces, no umlauts, nothing that breaks XML, a console or
 another receiver of text. Dated names start with the timecode.
 
 Journal: `_session/this_repo/journal/<yyyyMMdd>_<machine>.md`, append only,
-one line per event:
+one entry per event:
 
 ```
 - <timecode> <Tnnn> <text>
 ```
+
+An entry may run over several lines: wrap at 80 characters, continuation
+lines indented by two spaces. The first line holds timecode, task number
+and the start of the text; the tools read only that line. Long quotes and
+lists go into the task file.
 
 `T000` is "no task". Lines the tools understand:
 
@@ -194,7 +205,7 @@ others do not apply here. Rules of the project that are too long for
 `baseline.md` are files in `_session/this_repo/project_rules/`;
 `baseline.md`, "Project Topic Files", has the same kind of table for
 them: read the file before the thing. A file there that no table row
-names is not read by anyone. One-off jobs (new repository, kit update,
-migration, moving a repository, handoff to another machine, acceptance
-test) are in
-`_session/kit/procedures/` and are read only when that job is done.
+names is not read by anyone. One-off jobs (new repository, kit update
+`update_kit.md`, migration, moving a repository, handoff to another
+machine, acceptance test) are in `_session/kit/procedures/` and are read
+only when that job is done.

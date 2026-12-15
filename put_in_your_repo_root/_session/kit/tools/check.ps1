@@ -90,8 +90,13 @@ if (Test-Path -LiteralPath $p.Journal) {
             if (-not $line.StartsWith('- ')) { continue }
             if ($line -match '^- (\d{8}_\d{6}) T\d{3,} \S') {
                 if (-not (Test-Timecode $Matches[1])) { $errors.Add("journal timecode is not a real date and time: $($file.Name):$n ($($Matches[1])); start.ps1 and times.ps1 skip it"); continue }
-                if ($last -and ($Matches[1] -lt $last)) { $errors.Add("journal runs backwards: $($file.Name):$n") }
-                $last = $Matches[1]
+                # A line earlier than the one before: a "correction:" line may be (it carries the real
+                # clock); any other is a warning, since the append-only journal cannot be fixed.
+                $code = $Matches[1]
+                $text = $line -replace '^- \d{8}_\d{6} T\d{3,} ', ''
+                if ($last -and ($code -lt $last)) {
+                    if ($text -notmatch '^(?i)correction:') { $warnings.Add("journal runs backwards: $($file.Name):$n (a past moment goes into the text, core.md Formats)") }
+                } else { $last = $code }
             } else {
                 $errors.Add("journal line without '- timecode Tnnn text': $($file.Name):$n")
             }
@@ -140,12 +145,14 @@ if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
                 if ($LASTEXITCODE -ne 0) { $gitFailed = $true }
                 elseif ($loose.Count -gt 0) { $found += ('not ignored by git, would be committed: {0}' -f ($loose -join ', ')) }
             }
-            $tracked = @(& git -C $p.Repo ls-files -- $place.Spec 2>$null)
+            # Tracked files are looked up regardless of case: on Windows "_External/" is the same folder.
+            $tracked = @(& git -C $p.Repo ls-files -- ($place.Spec -replace '^:\(glob\)', ':(icase,glob)') 2>$null)
             if ($LASTEXITCODE -ne 0) { $gitFailed = $true }
-            elseif ($tracked.Count -gt 0) { $found += ('tracked by git although private: {0}' -f ($tracked -join ', ')) }
+            elseif ($tracked.Count -gt 0) { $found += ('tracked by git although private: {0}. Untrack with "git rm --cached <path>" (keeps the file; with the user''s word)' -f ($tracked -join ', ')) }
         } catch { $gitFailed = $true }
         foreach ($f in $found) {
             if ($trackAll -and -not $place.Personal) { $warnings.Add("$f (baseline.md: gitignore track everything)") }
+            elseif ($f -match 'git rm --cached') { $errors.Add($f) }
             else { $errors.Add("$f. The kit block of .gitignore protects it (rules/git.md)") }
         }
     }
@@ -162,6 +169,23 @@ if (Test-Path -LiteralPath $inbox) {
 }
 
 # 9. Kit files against the manifest (was the kit edited in this repository?)
+#    The manifest hashes with CRLF made LF; the licence must stay byte for byte, so its line ends
+#    are checked on their own (a kit copy through git on Windows can turn LF into CRLF). What
+#    counts is how git stores it; a CRLF working copy of an LF file is no fault. Untracked: the file.
+$licence = Join-Path $p.Kit 'license'
+if (Test-Path -LiteralPath $licence) {
+    $stored = ''
+    if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
+        $savedPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try { $stored = [string](& git -C $p.Repo ls-files --eol -- '_session/kit/license' 2>$null) } catch { }
+        $ErrorActionPreference = $savedPreference
+    }
+    $bad = $false
+    if ($stored -match '\bi/(\S+)') { $bad = $Matches[1] -ne 'lf' }
+    else { $bad = [System.IO.File]::ReadAllBytes($licence) -contains 13 }
+    if ($bad) { $errors.Add('kit licence _session/kit/license has CRLF line ends: it must stay byte for byte as published (procedures/update_kit.md, step 6)') }
+}
 $manifest = Join-Path $p.Kit 'manifest'
 if (Test-Path -LiteralPath $manifest) {
     $listed = @{}
@@ -217,6 +241,24 @@ foreach ($rel in $candidates) {
 }
 foreach ($rel in ($untranscribed | Select-Object -First 20)) { $warnings.Add("no transcription ($([System.IO.Path]::GetFileNameWithoutExtension($rel)).md) for: $rel") }
 if ($untranscribed.Count -gt 20) { $warnings.Add(("no transcription: and {0} more" -f ($untranscribed.Count - 20))) }
+
+# 11. Hooks in a tracked settings file run without the kit guard, and a pull or a pull request can
+#     change them: they belong in the user's own settings (tools/hooks/readme.md).
+foreach ($rel in '.claude/settings.json', '.claude/settings.local.json') {
+    $file = Join-Path $p.Repo $rel
+    if (-not (Test-Path -LiteralPath $file)) { continue }
+    $isTracked = $false
+    if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
+        $savedPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try { $isTracked = @(& git -C $p.Repo ls-files -- $rel 2>$null).Count -gt 0 } catch { }
+        $ErrorActionPreference = $savedPreference
+    }
+    if (-not $isTracked) { continue }
+    $text = (Read-TextLines $file) -join "`n"
+    if ($text -match '"hooks"\s*:') { $warnings.Add("$rel is tracked and holds hooks: they run without the kit guard and a pull request can change them; move them to the user settings (tools/hooks/readme.md)") }
+    if ($text -match '[A-Za-z]:[\\/]|/Users/|/home/') { $warnings.Add("$rel is tracked and holds an absolute path: it fails on other machines") }
+}
 
 $version = Read-TextLines (Join-Path $p.Kit 'version')
 if ($version.Count -gt 0) { Write-Output ("Kit version: {0}" -f $version[0].Trim()) }

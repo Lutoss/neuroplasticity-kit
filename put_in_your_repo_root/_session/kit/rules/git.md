@@ -10,6 +10,16 @@ Kit file. Applies when `baseline.md` says the project uses git. Hard Rule
 - Work on the next version stays uncommitted until the user has seen it.
 - Before a commit: if dirty files are not ours, name them and ask. Never
   stage around them silently; no index tricks.
+- Commands that change the index count as `git add` (Hard Rule 1):
+  `git mv`, `git rm` (also `--cached`), `git add -N`, `git restore
+  --staged`, `git reset`, `git stash`. `git checkout -- <path>` and `git
+  restore <path>` throw away the uncommitted changes of that file, with no
+  undo: ask first (Hard Rule 2) and copy the file away before. Without the
+  user's word, files are moved and deleted with the file system, and the
+  user's commit takes the change in.
+- Before every commit: read the staged list (`git diff --cached
+  --name-only`). A path under `_session/user/`, `_external/` or a folder
+  the project ignores: stop and tell the user.
 - When ambiguous, ask. Confirm the action before executing; report what was
   done after.
 - Commit only as the identity in `_session/user/user.md`, "Commit as",

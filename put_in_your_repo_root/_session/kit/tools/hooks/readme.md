@@ -10,6 +10,7 @@ the shared `baseline.md` does not say it.
 | `journal_stamp.ps1` | every prompt, every reply | writes the `prompt` and `reply` journal lines with the real clock |
 | `session_start.ps1` | session start, resume, clear, compaction | runs `start.ps1` and orders the session start of `core.md` |
 | `topic_reminder.ps1` | every prompt | names the topic files of `core.md` the prompt touches |
+| `kit_guard.ps1` | before each of the three | installed outside the repository; runs them only while the kit is the approved one |
 
 Not installed: the assistant writes the journal lines itself, and the user
 says "read .start.md" at every start and after every compaction.
@@ -37,9 +38,18 @@ the assistant to tell the user first. The approval is written by
 (compare the fingerprint it prints with the kit's README, "Kit
 Versions"), after a kit update, and in the same turn as a kit change the
 user asked for (`core.md`). Without `kit_trust` the hook says the kit is
-not verified and runs `start.ps1` all the same. Limits: a change of the
-hook file itself is not caught by it, and the other hooks run without
-this check; a hook installed outside the repository closes that.
+not verified and runs `start.ps1` all the same.
+
+Kit guard: the check above sits in a file of the repository, so a change
+of that file is not caught by it. `kit_guard.ps1` closes that: it is
+copied once per machine out of the repository (`install_guard.ps1`, with
+the user's word, to `~/.claude/neuroplasticity/`) and called from the
+user's own harness settings, never from a file in a repository. Before
+each of the three hooks it compares every kit file, the hooks included,
+with `kit_trust`; only when all match does the repository's hook run. In
+a folder without the kit it does nothing. `trust.ps1` says when the
+installed guard differs from the kit's; `install_guard.ps1` copies it
+again, with the user's word.
 
 After a compaction the journal line is `context compacted (hook)`, not
 `session start`: the session goes on, and the time of the turn is counted
@@ -58,8 +68,14 @@ its own `tools/hooks/` folder and installs that copy.
 
 ## Claude Code
 
-In `.claude/settings.local.json` of the repository (personal, not
-committed) or in the user settings:
+In the user settings (`~/.claude/settings.json`), through the guard:
+`pwsh -NoProfile -File _session/kit/tools/hooks/install_guard.ps1` copies
+it and prints the block to paste, with the full path of the guard. Never
+in a tracked `.claude/settings.json` of a repository: `check.ps1` warns
+about hooks there, because a pull request can change them.
+
+Without the guard (not recommended), in `.claude/settings.local.json` of
+the repository (personal, not committed):
 
 ```json
 {

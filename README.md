@@ -33,14 +33,18 @@ memory across sessions and across models.
    commit before the first session has added the `.gitignore` block.
 3. Answer two short surveys: one about the project, one about you. If you
    have a user folder from another project, give its path instead.
-4. Once per machine: install the hooks
-   (`_session/kit/tools/hooks/readme.md`). They stamp the journal with the
-   real clock, start the session by themselves, bring the rules back after
-   a context summary, and remind the assistant of the topic rules. Then
-   approve the kit once: `_session/kit/tools/trust.ps1`. From then on the
+4. Once per machine: install the hooks through the kit guard, in your
+   user settings, never in a file of the repository
+   (`_session/kit/tools/hooks/readme.md`, `install_guard.ps1`). They
+   stamp the journal with the real clock, start the session by
+   themselves, bring the rules back after a context summary, and remind
+   the assistant of the topic rules. Then
+   approve the kit once, with the fingerprint of its version from the
+   table "Kit Versions" below:
+   `_session/kit/tools/trust.ps1 -Expect <fingerprint>`. From then on the
    session start runs the kit's scripts only while they are the ones you
-   approved; a changed script is reported, not run. Approve again after
-   every kit update.
+   approved; a changed script is reported, not run. A kit update follows
+   `_session/kit/procedures/update_kit.md` and ends with a new approval.
 
 ## How It Works
 
@@ -159,6 +163,7 @@ In `_session/kit/tools/` (PowerShell):
 | `manifest.ps1` | Hashes of the kit files (kit master only) | `manifest` |
 | `trust.ps1` | Records that you approved this kit version on this machine | `_session/user/kit_trust` |
 | `migrate_tasks.ps1` | Old task list and journal to the kit's format (migration only) | task files, journal |
+| `hooks/install_guard.ps1` | Copies the kit guard out of the repository, prints the hook block for your user settings | `~/.claude/neuroplasticity/kit_guard.ps1` |
 
 Only `start.ps1` runs without your word. For the others the assistant
 asks, unless you list them in `baseline.md`, "Allowed Without Asking".
@@ -201,6 +206,7 @@ repository: approve the kit only when it matches the line of its version.
 
 | Version | Manifest SHA-256 | What changed |
 |---|---|---|
+| `20261215_143815` | `85e93e8b2afae14468e3eb139c653012c60345c61b9bb7ed91da5a3edd50c69c` | Kit guard outside the repository (a changed hook no longer runs); `trust.ps1 -Expect`; kit update procedure; git, hardware, release and journal rules sharpened |
 | `20261214_152333` | `0781e29748451032325dcbfbdfbec7e52b1474b18bbd7880b10a596dd706d0f3` | After pull request #1: `_external/` as a transfer inbox; protection against planted orders and changed scripts; nothing of the project overwritten at install; migration fixes |
 | `20261208_121653` | `15c794a05f8355a417c637703a1179396891408d4268d8a4e48a2236b1af995d` | Pull request #1 by Lutoss: six script fixes from a field test |
 

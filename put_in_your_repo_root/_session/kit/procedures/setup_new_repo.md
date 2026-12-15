@@ -28,6 +28,7 @@ One-off. Read only when doing it.
    step, once per machine. Whether they are installed
    is noted in `_session/user/user.md`, "Machines", not in `baseline.md`.
    With the hooks: once the user has checked the kit, with the user's
-   word, run `tools/trust.ps1` (the session start hook then runs the kit
-   only while it is unchanged).
+   word, run `tools/trust.ps1 -Expect <fingerprint>` with the fingerprint
+   of the kit's version from its public README, "Kit Versions" (the
+   session start hook then runs the kit only while it is unchanged).
 9. Say what is uncommitted. The first commit is the user's.
