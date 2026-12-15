@@ -20,6 +20,9 @@ driving the real window. `core.md`, Hard Rules 3 and 4 apply first.
   output; change a value only when the source proves it wrong.
 - A test must be able to fail: an example that gives the same result with
   the bug proves nothing.
+- Tests check behaviour and relations (inside, wider than, changed), not
+  values we chose ourselves or timings. A bug fix adds a test that fails
+  without it.
 - Never delete a test, a comment or a note without the user's word. A test
   that looks wrong is fixed in place, with the reason named.
 - A test is at least as strict as what it certifies. It uses the same rule

@@ -7,4 +7,6 @@ _external/
 _session/this_repo/releases/
 # sent archives beside the tracked transfer folders
 _session/this_repo/transfer/*.zip
+# holding folder: deletes the user allowed, emptied only by the user
+_session/this_repo/deleted/
 # <<< session kit

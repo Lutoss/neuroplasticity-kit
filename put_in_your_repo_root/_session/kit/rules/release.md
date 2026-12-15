@@ -25,6 +25,8 @@ before a release, before a unit ships and before a package is sent.
   prices, licence codes and personal data (secret patterns, a word list).
   Findings are removed from the files and from the history, or the
   history starts anew. The user decides and switches the visibility.
+- The public part of a private repository is exported by an explicit
+  list, never by copying everything; what is held back is named.
 - Without a remote: the folder in `releases/` plus a record in
   `_session/this_repo/transfer/<timecode>_<what>/` (what, to whom, how) is
   the publication.

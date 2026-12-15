@@ -206,6 +206,7 @@ repository: approve the kit only when it matches the line of its version.
 
 | Version | Manifest SHA-256 | What changed |
 |---|---|---|
+| `20261215_164231` | `c07396f043b975885959c0f7ff4b733885522ddd16972d2d991818bf710e1415` | Rules from older projects and a field tester's own setup: production paths, two failed fixes, tests by relations, checked downloads, a holding folder instead of deleting, decisions with reason, copyrighted transcriptions |
 | `20261215_153221` | `f8af605a498a265e8ab1ae8088dc9adae2de66b06582b86a0d48de9bd92311b2` | Rules from the projects' own rules: cloud folders, mails, time zones, regenerated configs, confidential inputs, archives, going public; survey question on a self-sufficient build |
 | `20261215_143815` | `85e93e8b2afae14468e3eb139c653012c60345c61b9bb7ed91da5a3edd50c69c` | Kit guard outside the repository (a changed hook no longer runs); `trust.ps1 -Expect`; kit update procedure; git, hardware, release and journal rules sharpened |
 | `20261214_152333` | `0781e29748451032325dcbfbdfbec7e52b1474b18bbd7880b10a596dd706d0f3` | After pull request #1: `_external/` as a transfer inbox; protection against planted orders and changed scripts; nothing of the project overwritten at install; migration fixes |

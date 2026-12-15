@@ -39,6 +39,9 @@ Kit file. Hard Rules 9 and 10 apply first.
   image. Long datasheets and manuals: the sections used, with page
   numbers; more are added when used. No names of people or postal
   addresses; a customer's numbers are marked as theirs, not verified.
+  A transcription of copyrighted material stays out of public
+  repositories, or keeps the data and examples and paraphrases the prose.
+  Doubtful spots are marked (`[unclear ...]`, `[sic]`).
   `tools/check.ps1` warns for a missing one; files or folders that need
   none are listed in `_session/this_repo/transcription_exempt.md` ("- path",
   a folder ends with "/").

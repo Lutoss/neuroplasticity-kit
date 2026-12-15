@@ -126,7 +126,8 @@ if (Test-Path -LiteralPath (Join-Path $p.Repo '.git')) {
         @{ Show = '_session/user/'; Sample = '_session/user/check-sample.txt'; Spec = ':(glob)_session/user/**'; Personal = $true },
         @{ Show = '_external/'; Sample = '_external/check-sample.txt'; Spec = ':(glob)_external/**'; Personal = $false },
         @{ Show = '_session/this_repo/releases/'; Sample = '_session/this_repo/releases/check-sample.txt'; Spec = ':(glob)_session/this_repo/releases/**'; Personal = $false },
-        @{ Show = '_session/this_repo/transfer/*.zip'; Sample = '_session/this_repo/transfer/check-sample.zip'; Spec = ':(glob)_session/this_repo/transfer/*.zip'; Personal = $false }
+        @{ Show = '_session/this_repo/transfer/*.zip'; Sample = '_session/this_repo/transfer/check-sample.zip'; Spec = ':(glob)_session/this_repo/transfer/*.zip'; Personal = $false },
+        @{ Show = '_session/this_repo/deleted/'; Sample = '_session/this_repo/deleted/check-sample.txt'; Spec = ':(glob)_session/this_repo/deleted/**'; Personal = $false }
     )
     # Project survey question 6, "Track everything, no kit block": originals are committed by
     # choice, so for them it is a warning. The personal folder stays an error.

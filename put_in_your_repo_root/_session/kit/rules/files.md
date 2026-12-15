@@ -34,4 +34,11 @@ Kit file. Name and timecode formats are in `core.md`.
   scratchpad does not travel to another machine.
 - Tool dependencies are repo-local or installed by a repo script. Do not
   rely on machine-global services, CDNs or user-profile caches.
-- Plan files live inside the workspace, so the editor can preview them.
+- A plan, report or draft the user is to read is written inside the
+  repository, so the editor can preview it, never only in a profile or
+  temp folder.
+- A delete the user allowed is a move into the holding folder
+  `_session/this_repo/deleted/` (git-ignored), keeping the original path
+  below it; only the user empties it.
+- A downloaded program or installer is compared with its published
+  checksum before it runs; no elevated rights without telling the user.

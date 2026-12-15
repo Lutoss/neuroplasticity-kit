@@ -19,6 +19,10 @@ Kit file. Reply style, language and shell are in
   "open questions" list inside a plan or a long answer. Plans hold
   decisions only. No question tool: ask the same questions as plain text,
   options numbered.
+- Several decisions come as one sheet: each with its context, the options
+  and a recommendation (marked first).
+- A decision is written with its reason, what it replaces, and when it is
+  looked at again (a date or an event).
 - Change of direction or ambiguous request: ask before writing a lot. Once
   the user decides, execute and do not raise it again.
 - A question needs a missing fact or a missing approval. Never ask to
@@ -40,7 +44,8 @@ Kit file. Reply style, language and shell are in
 - Do not push the user toward commit, push or release. Never close with
   "commit now?".
 - A file in a proprietary or undocumented format is never edited in place:
-  new file, or backup first.
+  new file, or backup first. New content in such a format is not written
+  by hand; the user makes it in the original application (import, merge).
 - Read a file before proposing to copy or apply it.
 - In a synced or cloud folder (OneDrive, iCloud, Dropbox) read only files
   that are on the disk. A cloud-only file (placeholder) is not opened,
