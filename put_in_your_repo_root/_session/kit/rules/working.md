@@ -42,6 +42,11 @@ Kit file. Reply style, language and shell are in
 - A file in a proprietary or undocumented format is never edited in place:
   new file, or backup first.
 - Read a file before proposing to copy or apply it.
+- In a synced or cloud folder (OneDrive, iCloud, Dropbox) read only files
+  that are on the disk. A cloud-only file (placeholder) is not opened,
+  since opening downloads it: list it and ask.
+- No cloud app or service is started, connected or signed in without the
+  user's word (Hard Rule 4).
 - Sketches and mock-ups of the user show the intent, not pixel-exact
   specs.
 - Do not repeat sensitive details (customers, orders, prices, contacts)

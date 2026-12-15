@@ -22,6 +22,9 @@ Kit file. Hard Rules 7 and 8 apply first.
   contradicts them.
 - A forwarded document contradicts the party who runs the product (final
   customer, operator): the latter wins. Record both, with the date.
+- A time from another party (mail, report, the log of their device) is
+  read with its time zone; the zone is noted once per party in the task or
+  the docs. A time without a known zone is marked "zone unknown".
 - Before saying a file or data is not available: read the "Data" table
   of this machine in `_session/user/user.md`, search the paths there, then
   ask. Never conclude from the repository alone.

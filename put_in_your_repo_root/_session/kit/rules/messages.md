@@ -24,6 +24,11 @@ changing a document for a customer.
 - An own assumption never goes into a customer document.
 - Never put what the user keeps private (margin, cost structure) into a
   customer document.
+- Personal names, addresses and third-party price sheets for documents
+  live only in ignored files; scripts and templates read them from there
+  and carry none. A third-party price appears in tracked files as
+  "reference price", without its source. The user's own calculations are
+  tracked.
 
 ## Mail and Attachments
 
@@ -33,3 +38,8 @@ changing a document for a customer.
   (`core.md`, Hard Rule 4).
 - A query on a mailbox of more than 5000 messages can hang the mail
   client: ask first, then use the sent folder or a dated subset.
+- Every mail read for a work thread is saved the same turn next to the
+  work: the original (`.eml`, `.msg`), its text, the attachments, a line
+  in an index. A mail the client holds only partly is marked so.
+- Before mails are read, the mail client has synced. Starting it is the
+  user's machine (Hard Rule 4): ask.

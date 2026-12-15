@@ -22,6 +22,7 @@ Set by the project survey (T001), with the date. Tools read the keys.
 - leaves_project: FILL IN
 - time: FILL IN
 - gitignore: FILL IN
+- build: FILL IN
 
 ## Version Control
 

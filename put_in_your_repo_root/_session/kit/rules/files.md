@@ -19,7 +19,10 @@ Kit file. Name and timecode formats are in `core.md`.
   history. `_session/this_repo/transfer/` is tracked, except the sent
   archives (`*.zip`) beside the folders.
 - Generated files are reproducible: same input, same bytes. Never change
-  the export method together with the content.
+  the export method together with the content. Never fake a clean diff by
+  restoring old files; fix the export. Compare a re-export with the
+  committed version (bytes, for pictures pixels) before blaming the
+  content.
 - Anything the user is to run by hand is one command with defaults that
   says what it needs and where the result is. Shell and wrapper form:
   `_session/user/preferences.md`.

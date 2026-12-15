@@ -23,6 +23,9 @@ Kit file. Hard Rules 9 and 10 apply first.
   `originals_backup`).
 - An original that holds a secret (key, password, token) never goes into
   a tracked folder: ask.
+- An archive handed over (zip, package) is filed as received and never
+  changed. Work happens on an extracted copy beside it; the extracted copy
+  is not edited either, results go to their own files.
 - Older kit versions kept originals in `_external/screenshots/`,
   `documents/`, `downloads/`. After the update, file them like a new
   handover; ask first when there are many.

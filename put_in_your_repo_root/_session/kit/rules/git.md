@@ -20,6 +20,11 @@ Kit file. Applies when `baseline.md` says the project uses git. Hard Rule
 - Before every commit: read the staged list (`git diff --cached
   --name-only`). A path under `_session/user/`, `_external/` or a folder
   the project ignores: stop and tell the user.
+- A file that a tool regenerates (editor or IDE settings, generated
+  configs) is committed only in its stable state: the state that a reload
+  and switching back restore exactly. Machine paths (`C:/Users/...`,
+  `/Users/...`) do not go into tracked files; a fix needed on one machine
+  is not committed.
 - When ambiguous, ask. Confirm the action before executing; report what was
   done after.
 - Commit only as the identity in `_session/user/user.md`, "Commit as",
