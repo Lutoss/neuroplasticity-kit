@@ -189,6 +189,12 @@ what the assistant may do come from their answers.
 PowerShell for the tools (Windows PowerShell 5.1 or PowerShell 7). Git is
 optional. Any assistant that can read files and run one command.
 
+## Tests
+
+`tests/` is for people who change the kit tools. It is not part of
+`put_in_your_repo_root/` and is not copied into your repository.
+`tests/readme.md` says how to run it and what it covers.
+
 ## Give Back
 
 - Keep the credit line and the link where you use the kit.

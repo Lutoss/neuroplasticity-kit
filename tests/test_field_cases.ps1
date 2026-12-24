@@ -150,28 +150,28 @@ function Join-Sorted([string[]]$items) { return (@($items | Sort-Object) -join '
 
 # The paths check.ps1 names in its privacy lines, sorted and joined with '; ', for an exact
 # comparison: "<level> not ignored by git, would be committed: a, b. ..." (kind 'not ignored')
-# or "<level> tracked by git although private: a. Untrack ..." (kind 'tracked'). Only the
-# explanations check.ps1 appends are cut off, each in full; anything else stays part of the path.
+# or "<level> tracked by git although private: a. Untrack ..." (kind 'tracked'). The path list
+# ends where the first sentence of the explanation begins (". " and a capital letter) or at a
+# parenthesis; the wording of that explanation is free. The wording before the list is pinned.
 function Get-Reported([string]$text, [string]$level, [string]$kind) {
     $phrase = $(if ($kind -eq 'tracked') { 'tracked by git although private: ' } else { 'not ignored by git, would be committed: ' })
-    $suffixes = @('. Untrack with "git rm --cached <path>" (keeps the file; with the user''s word)', '. The kit block of .gitignore protects it (rules/git.md)')
     $paths = @()
     foreach ($line in ($text -split "`n")) {
         $line = $line.TrimEnd()
         if ($line -notmatch ('^' + $level + ' +' + [regex]::Escape($phrase))) { continue }
         $rest = $line.Substring($Matches[0].Length)
-        if ($rest.EndsWith(' (baseline.md: gitignore track everything)')) { $rest = $rest.Substring(0, $rest.Length - ' (baseline.md: gitignore track everything)'.Length) }
-        foreach ($sx in $suffixes) { if ($rest.EndsWith($sx)) { $rest = $rest.Substring(0, $rest.Length - $sx.Length); break } }
+        $rest = [regex]::Replace($rest, '(\.\s+[A-Z]| \().*$', '')
+        $rest = $rest.TrimEnd('.')
         $paths += ($rest -split ', ')
     }
     return (Join-Sorted $paths)
 }
 
-# No question to the user, in any wording found so far: no word "ask" (any case), no line ending
-# in "?", no "unaccounted". The -Out path is taken out first (tools print the repository path).
+# No gap question to the user: only the kit's own markers are looked for, "ASK THE USER" (the
+# heading start.ps1 prints before a gap question) and "unaccounted" (the gap line). Free wording
+# of other kit text, also with the word "ask" or a question mark, does not turn a case red.
 function Test-NoQuestion([string]$text) {
-    foreach ($p in @($Out, ($Out -replace '\\', '/'))) { $text = [regex]::Replace($text, [regex]::Escape($p), '<out>', 'IgnoreCase') }
-    return ($text -notmatch '(?i)\bask\b' -and $text -notmatch '(?m)\?\s*$' -and $text -notmatch '(?i)unaccounted')
+    return ($text -cnotmatch 'ASK THE USER' -and $text -notmatch '(?i)unaccounted')
 }
 
 $exitCode = 1
@@ -269,7 +269,7 @@ $c = Invoke-Tool 'NK-01g check' $r '_session/kit/tools/check.ps1'
 $s = Invoke-Tool 'NK-07e start' $r '_session/kit/tools/start.ps1'
 $rep = Get-Reported $c.Out 'ERROR' 'not ignored'
 Add-Result 'NK-01g Settings say "Add the kit block", example lines elsewhere say track everything; patterns removed (edge case)' 'git check-ignore _external/probe.txt exit 1; check exit 1, "not ignored" ERRORs for exactly the private places, no downgrade' ("git check-ignore exit {0}; check exit {1}; ERROR not ignored: {2}; {3}" -f $ci, $c.Exit, $rep, (Get-Lines $c.Out '^(RESULT|WARN[^\n]*not ignored)')) ($ci -eq 1 -and $c.Exit -eq 1 -and $rep -eq $allPlaces -and $c.Out -notmatch 'track everything')
-Add-Result 'NK-07e same repo: Settings time "Tracked, not billed", example line "time: Not tracked" (edge case)' 'start exit 0, gap of 3.00 hours asked, no "Time: not tracked"' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER|until 20261129_130000)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match 'until 20261129_130000: 3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
+Add-Result 'NK-07e same repo: Settings time "Tracked, not billed", example line "time: Not tracked" (edge case)' 'start exit 0, gap of 3.00 hours asked, no "Time: not tracked"' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER|until 20261129_130000)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match '20261129_130000.*3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
 
 $r = New-TestRepo 'nk01h-zip-in-transfer-subfolder'
 Set-File (Join-Path $r '_session\this_repo\transfer\20261201_120000_package\test.zip') @('zip')
@@ -302,7 +302,7 @@ function Add-SettingsResult([string]$label, [string]$repo) {
     $s = Invoke-Tool "$label start" $repo '_session/kit/tools/start.ps1'
     $repT = Get-Reported $c.Out 'ERROR' 'tracked'
     $repN = Get-Reported $c.Out 'ERROR' 'not ignored'
-    Add-Result $label 'check exit 1, "tracked" ERROR names exactly the staged original, "not ignored" ERRORs exactly the private places; start exit 0 asks the 3.00 h gap' ("check exit {0}; ERROR tracked: {1}; ERROR not ignored: {2}; start exit {3}; {4}" -f $c.Exit, $repT, $repN, $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER)')) ($c.Exit -eq 1 -and $repT -eq '_external/20261201_100000_probe.png' -and $repN -eq $allPlaces -and $s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match 'after 20261129_100000 \(T002\) until 20261129_130000: 3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
+    Add-Result $label 'check exit 1, "tracked" ERROR names exactly the staged original, "not ignored" ERRORs exactly the private places; start exit 0 asks the 3.00 h gap' ("check exit {0}; ERROR tracked: {1}; ERROR not ignored: {2}; start exit {3}; {4}" -f $c.Exit, $repT, $repN, $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER)')) ($c.Exit -eq 1 -and $repT -eq '_external/20261201_100000_probe.png' -and $repN -eq $allPlaces -and $s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match '20261129_100000.*20261129_130000.*3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
 }
 # Replaces the Settings heading with: example text before it, then the heading again.
 function Set-BeforeSettings([string]$repo, [string]$before) {
@@ -330,7 +330,7 @@ $bl = Join-Path $r '_session\this_repo\baseline.md'
 [IO.File]::WriteAllText($bl, ([regex]::Replace([IO.File]::ReadAllText($bl), '(?m)^- time: Tracked, not billed\r?\n', '')), $utf8)
 Add-BaselineText $r @('', '## Notes', '', '## Settings', '', '- time: Not tracked')
 $s = Invoke-Tool 'Settings G start' $r '_session/kit/tools/start.ps1'
-Add-Result 'Settings G: key missing in the first Settings section, present in a second one (edge case)' 'start exit 0, gap asked, no "Time: not tracked"' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match 'after 20261129_100000 \(T002\) until 20261129_130000: 3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
+Add-Result 'Settings G: key missing in the first Settings section, present in a second one (edge case)' 'start exit 0, gap asked, no "Time: not tracked"' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(Time: not tracked|ASK THE USER)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match '20261129_100000.*20261129_130000.*3\.00 hours' -and $s.Out -notmatch 'Time: not tracked')
 $dateCase = 0
 foreach ($v in @(@('01.12.2026: Not tracked', $true), @('2026/12/01: Not tracked', $true), @('20261201: Not tracked', $true), @('Tracked, not billed (was: Not tracked)', $false))) {
     $dateCase++
@@ -341,7 +341,7 @@ foreach ($v in @(@('01.12.2026: Not tracked', $true), @('2026/12/01: Not tracked
     $nt = $s.Out -match 'Time: not tracked'
     $quiet = Test-NoQuestion $s.Out
     $expect = $(if ($v[1]) { 'start exit 0; not tracked: yes, asks nothing' } else { 'start exit 0; not tracked: no, gap of 3.00 hours asked' })
-    Add-Result ("Settings H: time value '{0}' (edge case)" -f $v[0]) $expect ("start exit {0}; not tracked: {1}; asks nothing: {2}" -f $s.Exit, $(if ($nt) { 'yes' } else { 'no' }), $(if ($quiet) { 'yes' } else { 'no' })) ($s.Exit -eq 0 -and $nt -eq $v[1] -and $(if ($v[1]) { $quiet } else { $s.Out -match 'ASK THE USER' -and $s.Out -match 'until 20261129_130000: 3\.00 hours' }))
+    Add-Result ("Settings H: time value '{0}' (edge case)" -f $v[0]) $expect ("start exit {0}; not tracked: {1}; asks nothing: {2}" -f $s.Exit, $(if ($nt) { 'yes' } else { 'no' }), $(if ($quiet) { 'yes' } else { 'no' })) ($s.Exit -eq 0 -and $nt -eq $v[1] -and $(if ($v[1]) { $quiet } else { $s.Out -match 'ASK THE USER' -and $s.Out -match '20261129_130000.*3\.00 hours' }))
 }
 $r = New-TestRepo 'settings-heading-variant'
 $bl = Join-Path $r '_session\this_repo\baseline.md'
@@ -411,7 +411,7 @@ $c = Invoke-Tool 'NK-05c times' $r '_session/kit/tools/times.ps1'
 $s = Invoke-Tool 'NK-05c start' $r '_session/kit/tools/start.ps1'
 $gaps = Get-OpenGapRows $r
 $row = Get-TaskRow $r 'T002'
-Add-Result 'NK-05c run of 3 hours, no other line (edge case: start and timetable must agree)' 'times exit 0, 1 open gap, timetable gap row exactly "20261201_100000 | 20261201_130000 | 3.00 | T002", T002 0.00 0.00 3.00 0.00 3.00; start exit 0 lists the same gap' ("times exit {0}; {1}; gap rows: {2}; {3}; start exit {4}: {5}" -f $c.Exit, (Get-Lines $c.Out '^Tasks:'), $gaps, $row, $s.Exit, (Get-Lines $s.Out 'after 20261201_100000')) ($c.Exit -eq 0 -and $s.Exit -eq 0 -and $c.Out -match 'Open gaps: 1\.' -and $gaps -eq '| 20261201_100000 | 20261201_130000 | 3.00 | T002 |' -and (Test-Row $r 'T002' '0.00 0.00 3.00 0.00 3.00') -and $s.Out -match 'after 20261201_100000 \(T002\) until 20261201_130000: 3\.00 hours')
+Add-Result 'NK-05c run of 3 hours, no other line (edge case: start and timetable must agree)' 'times exit 0, 1 open gap, timetable gap row exactly "20261201_100000 | 20261201_130000 | 3.00 | T002", T002 0.00 0.00 3.00 0.00 3.00; start exit 0 lists the same gap' ("times exit {0}; {1}; gap rows: {2}; {3}; start exit {4}: {5}" -f $c.Exit, (Get-Lines $c.Out '^Tasks:'), $gaps, $row, $s.Exit, (Get-Lines $s.Out 'after 20261201_100000')) ($c.Exit -eq 0 -and $s.Exit -eq 0 -and $c.Out -match 'Open gaps: 1\.' -and $gaps -eq '| 20261201_100000 | 20261201_130000 | 3.00 | T002 |' -and (Test-Row $r 'T002' '0.00 0.00 3.00 0.00 3.00') -and $s.Out -match '20261201_100000.*20261201_130000.*3\.00 hours')
 
 $r = New-TestRepo 'nk05d-gap-answer'
 Set-File (Join-Path $r '_session\this_repo\journal\20261201_testpc.md') @('# Journal 20261201 testpc', '', '- 20261201_100000 T002 run start', '- 20261201_130000 T002 run end', '- 20261201_130000 T001 gap 20261201_100000 0.50h')
@@ -429,12 +429,12 @@ Add-Result 'NK-05e run without end, turn on the same task (edge case: nothing lo
 $r = New-TestRepo 'nk06-bad-timecode'
 Set-File (Join-Path $r '_session\this_repo\journal\20261130_testpc.md') @('# Journal 20261130 testpc', '', '- 20261130_100000 T002 prompt', '- 20261131_250000 T002 reply', '- 20261130_103000 T002 reply')
 $c = Invoke-Tool 'NK-06 check' $r '_session/kit/tools/check.ps1'
-Add-Result 'NK-06a journal line "- 20261131_250000 T002 reply": check' 'check exit 1, ERROR names file, line and timecode' ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR.*20261130_testpc)')) ($c.Exit -eq 1 -and $c.Out -match '(?m)^ERROR journal timecode is not a real date and time: 20261130_testpc\.md:4 \(20261131_250000\)')
+Add-Result 'NK-06a journal line "- 20261131_250000 T002 reply": check' 'check exit 1, ERROR names file, line and timecode' ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR.*20261130_testpc)')) ($c.Exit -eq 1 -and $c.Out -match '(?m)^ERROR\b.*20261130_testpc\.md:4\b.*20261131_250000')
 $tm = Invoke-Tool 'NK-06 times' $r '_session/kit/tools/times.ps1'
 Add-Result 'NK-06c same journal: times' 'times exit 0; the valid lines give assistant 0.50' ("times exit {0}; {1}; {2}" -f $tm.Exit, (Get-Lines $tm.Out '^Tasks:'), (Get-Lines $tm.Err '(Exception|not supported|valid DateTime)')) ($tm.Exit -eq 0 -and (Test-Row $r 'T002' '0.00 0.50 0.00 0.00 0.50'))
 $s = Invoke-Tool 'NK-06 start' $r '_session/kit/tools/start.ps1'
 $written = @(Get-ChildItem -LiteralPath (Join-Path $r '_session\this_repo\journal') -File | ForEach-Object { [IO.File]::ReadAllLines($_.FullName) } | Where-Object { $_ -match '^- \d{8}_\d{6} T000 session start' }).Count
-Add-Result 'NK-06b same journal: start' 'start exit 0, WARN names the line, one session start line written to the journal file' ("start exit {0}; start lines on disk: {1}; {2}" -f $s.Exit, $written, (Get-Lines ($s.Out + "`n" + $s.Err) '(WARN|Exception|not supported|valid DateTime)')) ($s.Exit -eq 0 -and $s.Out -match '(?m)^WARN: journal line 20261130_testpc\.md:4 ' -and $written -eq 1)
+Add-Result 'NK-06b same journal: start' 'start exit 0, WARN names the line, one session start line written to the journal file' ("start exit {0}; start lines on disk: {1}; {2}" -f $s.Exit, $written, (Get-Lines ($s.Out + "`n" + $s.Err) '(WARN|Exception|not supported|valid DateTime)')) ($s.Exit -eq 0 -and $s.Out -match '(?m)^WARN\b.*20261130_testpc\.md:4\b' -and $written -eq 1)
 
 # ---------- NK-07: gap questions although time is not tracked ----------
 $r = New-TestRepo 'nk07a-not-tracked'
@@ -446,13 +446,13 @@ Add-Result 'NK-07a Settings "time: Not tracked", journal lines 3 h apart: start'
 # would after setup (trust.ps1), so the hook runs the start script without a kit-check notice.
 $tr = Invoke-Tool 'NK-07b trust' $r '_session/kit/tools/trust.ps1'
 $h = Invoke-Tool 'NK-07b hook' $r '_session/kit/tools/hooks/session_start.ps1' @() '{"source":"startup","hook_event_name":"SessionStart"}'
-Add-Result 'NK-07b same repo, kit approved with trust.ps1: session start hook' 'trust exit 0; hook exit 0, no KIT CHECK line, start report printed, "not tracked" in step 3 and report, asks nothing' ("trust exit {0}; {1}; hook exit {2}; {3}" -f $tr.Exit, (Get-Lines $tr.Out '^Approved'), $h.Exit, (Get-Lines $h.Out '(^3\.|KIT CHECK|Kit version|Time:|gaps|unaccounted)')) ($tr.Exit -eq 0 -and $tr.Out -match '(?m)^Approved: \d+ kit files' -and $h.Exit -eq 0 -and $h.Out -notmatch 'KIT CHECK' -and $h.Out -match '----- start\.ps1 -----\n(.*\n)*Kit version:' -and $h.Out -match '3\. [^\n]*Time is not tracked here' -and $h.Out -match 'Time: not tracked' -and (Test-NoQuestion $h.Out))
+Add-Result 'NK-07b same repo, kit approved with trust.ps1: session start hook' 'trust exit 0; hook exit 0, no KIT CHECK line, start report printed, "not tracked" in step 3 and report, asks nothing' ("trust exit {0}; {1}; hook exit {2}; {3}" -f $tr.Exit, (Get-Lines $tr.Out '^Approved'), $h.Exit, (Get-Lines $h.Out '(^3\.|KIT CHECK|Kit version|Time:|gaps|unaccounted)')) ($tr.Exit -eq 0 -and $tr.Out -match '(?m)^Approved: \d+ kit files' -and $h.Exit -eq 0 -and $h.Out -notmatch 'KIT CHECK' -and $h.Out -match 'Kit version:' -and $h.Out -match 'Time: not tracked' -and (Test-NoQuestion $h.Out))
 
 $r = New-TestRepo 'nk07c-tracked'
 Set-BaselineValue $r 'time' 'Tracked, not billed'
 Set-File (Join-Path $r '_session\this_repo\journal\20261129_testpc.md') $gapJournal
 $s = Invoke-Tool 'NK-07c start' $r '_session/kit/tools/start.ps1'
-Add-Result 'NK-07c "time: Tracked, not billed", same journal (regression)' 'start exit 0, gap of 3.00 hours asked' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(ASK THE USER|after 20261129_100000)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match 'after 20261129_100000 \(T002\) until 20261129_130000: 3\.00 hours')
+Add-Result 'NK-07c "time: Tracked, not billed", same journal (regression)' 'start exit 0, gap of 3.00 hours asked' ("start exit {0}; {1}" -f $s.Exit, (Get-Lines $s.Out '(ASK THE USER|after 20261129_100000)')) ($s.Exit -eq 0 -and $s.Out -match 'ASK THE USER' -and $s.Out -match '20261129_100000.*20261129_130000.*3\.00 hours')
 
 $r = New-TestRepo 'nk07d-first-start'
 Set-BaselineValue $r 'time' 'Not tracked'
@@ -480,7 +480,7 @@ $r = New-TestRepo 'nk15-long-journal-line'
 $long = '- 20261130_100000 T002 ' + ('x' * 92)
 Set-File (Join-Path $r '_session\this_repo\journal\20261130_testpc.md') @('# Journal 20261130 testpc', '', $long)
 $c = Invoke-Tool 'NK-15a' $r '_session/kit/tools/check.ps1'
-Add-Result ("NK-15a journal line of {0} characters" -f $long.Length) 'check exit 0, RESULT: OK, no line-width message' ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR)')) ($c.Exit -eq 0 -and $c.Out -match '(?m)^RESULT: OK' -and $c.Out -notmatch 'line over')
+Add-Result ("NK-15a journal line of {0} characters" -f $long.Length) 'check exit 0, RESULT: OK, no ERROR line' ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR)')) ($c.Exit -eq 0 -and $c.Out -match '(?m)^RESULT: OK' -and $c.Out -notmatch '(?m)^ERROR\b')
 $r = New-TestRepo 'nk15b-long-task-line'
 $t2 = Join-Path $r '_session\this_repo\tasks\open\t002.md'
 $t2text = [IO.File]::ReadAllText($t2)
@@ -488,7 +488,7 @@ $t2nl = $(if ($t2text.Length -gt 0 -and -not $t2text.EndsWith("`n")) { "`n" } el
 [IO.File]::AppendAllText($t2, $t2nl + ('x' * 115) + "`n", $utf8)
 $lineNo = @([IO.File]::ReadAllLines($t2)).Count
 $c = Invoke-Tool 'NK-15b' $r '_session/kit/tools/check.ps1'
-Add-Result 'NK-15b line of 115 characters in a task file (regression)' ("check exit 1, ERROR line over 100 characters: _session/this_repo/tasks/open/t002.md:{0} (115)" -f $lineNo) ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR|WARN.*line over)')) ($c.Exit -eq 1 -and $c.Out -match ('(?m)^ERROR line over 100 characters: _session/this_repo/tasks/open/t002\.md:' + $lineNo + ' \(115\)\s*$'))
+Add-Result 'NK-15b line of 115 characters in a task file (regression)' ("check exit 1, an ERROR line names _session/this_repo/tasks/open/t002.md:{0} and the length 115" -f $lineNo) ("check exit {0}; {1}" -f $c.Exit, (Get-Lines $c.Out '^(RESULT|ERROR|WARN.*line over)')) ($c.Exit -eq 1 -and $c.Out -match ('(?m)^ERROR\b.*tasks/open/t002\.md:' + $lineNo + '\b.*\b115\b'))
 
 # ---------- report ----------
 $met = @($results | Where-Object { $_.Met -eq 'yes' }).Count

@@ -76,6 +76,14 @@ and stderr apart.
   Katalog; changelog, syslog and Logfile still remind.
 - NK-15: no line-width error for journal lines; task files still checked.
 
+What a case pins of the kit's text: the classification word (`ERROR`,
+`WARN`), the file and line, the timecode or number, the words
+`Time: not tracked`, `ASK THE USER`, `unaccounted`, `KIT CHECK` and the
+phrase before a list of private paths. The rest of a message (explaining
+sentences, the wording of a line-width or timecode error) is free, so
+rewording a message does not turn a case red; changing what it reports
+does.
+
 Not covered: the other tools (`task.ps1`, `renumber.ps1`,
 `migrate_tasks.ps1`, `journal_stamp.ps1`, `install_guard.ps1`,
 `kit_guard.ps1`), the kit-check paths of the session start hook (changed
